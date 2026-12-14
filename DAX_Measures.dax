@@ -1,0 +1,32 @@
+Total Controls = COUNTROWS(ComplianceRecords)
+
+Completed Controls =
+CALCULATE(COUNTROWS(ComplianceRecords), ComplianceRecords[Status] = "Completed")
+
+In Progress Controls =
+CALCULATE(COUNTROWS(ComplianceRecords), ComplianceRecords[Status] = "In Progress")
+
+Not Started Controls =
+CALCULATE(COUNTROWS(ComplianceRecords), ComplianceRecords[Status] = "Not Started")
+
+Overdue Open Controls =
+CALCULATE(
+    COUNTROWS(ComplianceRecords),
+    ComplianceRecords[Due_Date] < TODAY(),
+    ComplianceRecords[Status] <> "Completed"
+)
+
+Reportable Records =
+COUNTROWS(
+    FILTER(
+        ComplianceRecords,
+        NOT(ISBLANK(ComplianceRecords[Control_ID])) &&
+        NOT(ISBLANK(ComplianceRecords[Control_Type])) &&
+        NOT(ISBLANK(ComplianceRecords[Owner_ID])) &&
+        NOT(ISBLANK(ComplianceRecords[Status])) &&
+        NOT(ISBLANK(ComplianceRecords[Evidence_Status]))
+    )
+)
+
+Compliance Visibility % =
+DIVIDE([Reportable Records], [Total Controls], 0)
